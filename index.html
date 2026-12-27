@@ -33,6 +33,10 @@ img{width:100%;height:auto;border-radius:8px;border:1px solid #cdd9ee;display:bl
   <div class="m" id="msg"></div>
   <div class="h">أدخل الأرقام الثمانية فقط (يمكنك كتابة +223 قبلها). تظهر لك شهادتك أنت فقط.</div>
  </div>
+ <div class="c" style="text-align:center">
+  <div style="font-weight:700;margin-bottom:6px">لم تجد شهادتك؟ تواصل معنا عبر واتساب</div>
+  <a class="b" href="https://wa.me/22370111015" style="background:#1f9d55;direction:ltr">WhatsApp: +223 70 11 10 15</a>
+ </div>
  <div class="c hid" id="res">
   <img id="im" alt="شهادة المشاركة">
   <div class="h" style="font-size:16px;color:#12305c;font-weight:700">لحفظ الشهادة: اضغط مطولًا على الصورة ثم اختر «حفظ الصورة» (وعلى الحاسوب: زر الفأرة الأيمن ثم «حفظ الصورة باسم»).</div>
@@ -55,7 +59,7 @@ async function run(){
   var bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(SALT),iterations:IT,hash:"SHA-256"},km,384));
   var id=hex(bits.slice(32,48));
   var r=await fetch("files/c/"+id+".json");
-  if(!r.ok){m.textContent="هذا الرقم غير مسجَّل. تأكد من الرقم أو تواصل مع اللجنة المنظمة.";return}
+  if(!r.ok){m.textContent="هذا الرقم غير مسجَّل. تأكد من الرقم أو تواصل معنا عبر واتساب: +223 70 11 10 15";return}
   var j=await r.json();
   var raw=Uint8Array.from(atob(j.d),function(c){return c.charCodeAt(0)});
   var key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-GCM",false,["decrypt"]);
