@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شهادتي — تجمع أهل السنة والجماعة في مالي</title>
+<meta name="description" content="أدخل رقم هاتفك لعرض شهادة مشاركتك في ملتقيات تجمع أهل السنة والجماعة في مالي وتنزيلها.">
+<meta name="claude:search" content="شهادة المشاركة، تجمع أهل السنة والجماعة في مالي، ملتقى الشباب، ملتقى الخطباء">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#eef3fb;color:#12305c;min-height:100vh;display:flex;justify-content:center;padding:18px}
+.w{width:100%;max-width:760px}
+.c{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(18,48,92,.12);padding:22px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px;text-align:center}p.s{margin:0 0 16px;text-align:center;color:#4a6591;font-size:15px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;font-size:24px;padding:12px;border:2px solid #9db4dc;border-radius:12px;text-align:center;direction:ltr;letter-spacing:2px}
+input:focus{outline:none;border-color:#1f4e9c}
+button,a.b{display:block;width:100%;margin-top:12px;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#1f4e9c;color:#fff;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}
+.m{margin-top:12px;text-align:center;font-size:16px;color:#a12a2a;min-height:22px}
+img{width:100%;height:auto;border-radius:8px;border:1px solid #cdd9ee;display:block}
+.h{font-size:13px;color:#60789f;text-align:center;margin-top:10px;line-height:1.7}
+.hid{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="c">
+  <h1>شهادة المشاركة</h1>
+  <p class="s">تجمع أهل السنة والجماعة في مالي</p>
+  <label for="ph">رقم هاتفك الذي سجّلتَ به</label>
+  <input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="70 11 10 15" maxlength="20">
+  <button id="go">عرض شهادتي</button>
+  <div class="m" id="msg"></div>
+  <div class="h">أدخل الأرقام الثمانية فقط (يمكنك كتابة +223 قبلها). تظهر لك شهادتك أنت فقط.</div>
+ </div>
+ <div class="c hid" id="res">
+  <img id="im" alt="شهادة المشاركة">
+  <div class="h" style="font-size:16px;color:#12305c;font-weight:700">لحفظ الشهادة: اضغط مطولًا على الصورة ثم اختر «حفظ الصورة» (وعلى الحاسوب: زر الفأرة الأيمن ثم «حفظ الصورة باسم»).</div>
+ </div>
+</div>
+<script>
+(function(){
+var SALT="csm-cert-2026-v1",IT=150000;
+var $=function(i){return document.getElementById(i)};
+function norm(x){var d=(x||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,"");if(d.indexOf("00223")==0)d=d.slice(5);else if(d.indexOf("223")==0&&d.length>8)d=d.slice(3);return d.length>=8?d.slice(-8):""}
+function hex(b){return Array.prototype.map.call(b,function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+async function run(){
+ var m=$("msg"),b=$("go");m.textContent="";$("res").classList.add("hid");
+ var ph=norm($("ph").value);
+ if(!ph){m.textContent="أدخل رقمًا صحيحًا من 8 أرقام.";return}
+ b.disabled=true;b.textContent="جارٍ البحث…";
+ try{
+  var enc=new TextEncoder();
+  var km=await crypto.subtle.importKey("raw",enc.encode(ph),"PBKDF2",false,["deriveBits"]);
+  var bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(SALT),iterations:IT,hash:"SHA-256"},km,384));
+  var id=hex(bits.slice(32,48));
+  var r=await fetch("files/c/"+id+".json");
+  if(!r.ok){m.textContent="هذا الرقم غير مسجَّل. تأكد من الرقم أو تواصل مع اللجنة المنظمة.";return}
+  var j=await r.json();
+  var raw=Uint8Array.from(atob(j.d),function(c){return c.charCodeAt(0)});
+  var key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-GCM",false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));
+  var url=URL.createObjectURL(new Blob([pt],{type:"image/jpeg"}));
+  $("im").src=url;$("res").classList.remove("hid");
+  $("res").scrollIntoView({behavior:"smooth"});
+ }catch(e){m.textContent="تعذّر عرض الشهادة. أعد المحاولة."}
+ finally{b.disabled=false;b.textContent="عرض شهادتي"}
+}
+$("go").onclick=run;
+$("ph").addEventListener("keydown",function(e){if(e.key==="Enter")run()});
+})();
+</script>
+</body>
+</html>
