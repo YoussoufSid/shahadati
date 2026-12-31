@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>أمين الصندوق</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b3d2a"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f6f1e4;color:#222;font-size:18px}
+header{background:#0b3d2a;color:#fff;padding:14px;text-align:center;font-size:20px;font-weight:700}
+main{max-width:520px;margin:0 auto;padding:12px}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+.bal{text-align:center}.bal b{display:block;font-size:36px;margin:4px 0}.muted{color:#777;font-size:15px}
+.row{display:flex;gap:10px}.row>*{flex:1}button{font:inherit;cursor:pointer}
+.big{font-size:22px;padding:18px 6px;border-radius:14px;border:3px solid}
+.chip{font-size:17px;padding:12px 6px;border-radius:12px;border:2px solid #8d6e3b;background:#fff;color:#5a4526;flex:1;min-width:30%}
+.chip.on{background:#8d6e3b;color:#fff}input{font:inherit;width:100%;padding:12px;border:1px solid #ccc;border-radius:10px}
+#amt{font-size:30px;text-align:center}.save{width:100%;font-size:24px;padding:16px;border-radius:14px;border:0;color:#fff;margin-top:8px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.del{border:0;background:#f3e3e1;color:#b3261e;border-radius:8px;padding:6px 10px;font-size:16px}
+.sm{border:1px solid #0b3d2a;background:#fff;color:#0b3d2a;border-radius:10px;padding:10px;flex:1;font-size:16px}
+</style></head><body><header>🕌 أمين الصندوق</header><main id="app"></main>
+<script>
+var K="amin-sandouq-v1",S;try{S=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+if(!S)S={open:0,items:[]};
+var T="in",C=0,msg="";
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function money(n){return (Number(n)||0).toLocaleString("en-US").replace(/,/g,".")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function cats(){return T==="in"?["تبرعات الجمعة","تبرعات أخرى","الكهرباء والعدادات"]:["مصاريف عامة","الكهرباء والعدادات"]}
+function bal(){var b=+S.open||0;S.items.forEach(function(x){b+=(x.t==="out"?-1:1)*x.a});return b}
+function num(v){return parseInt(String(v||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,""),10)}
+function draw(){
+ var i=T==="in",cs=cats(),rec=S.items.slice().sort(function(a,b){return b.o-a.o}).slice(0,8);
+ var h='<div class="card bal"><span class="muted">الرصيد الحالي (فرنك)</span><b>'+money(bal())+'</b></div>';
+ h+='<div class="row" style="margin-bottom:12px"><button class="big" data-a="t" data-v="in" style="border-color:#1b7a3d;background:'+(i?"#1b7a3d":"#fff")+';color:'+(i?"#fff":"#1b7a3d")+'">＋ تبرعات</button><button class="big" data-a="t" data-v="out" style="border-color:#b3261e;background:'+(!i?"#b3261e":"#fff")+';color:'+(!i?"#fff":"#b3261e")+'">－ مصروف</button></div>';
+ h+='<div class="card"><label>المبلغ (فرنك)<input id="amt" inputmode="numeric" dir="ltr" placeholder="0" autocomplete="off"></label><div style="margin:10px 0 4px">النوع</div><div class="row" style="flex-wrap:wrap">'+cs.map(function(c,k){return '<button class="chip'+(k===C?" on":"")+'" data-a="c" data-v="'+k+'">'+c+'</button>'}).join("")+'</div>';
+ h+='<label style="display:block;margin-top:10px">ملاحظة (اختياري)<input id="nt" autocomplete="off"></label><div style="color:#1b7a3d;min-height:26px;text-align:center;margin-top:6px">'+esc(msg)+'</div><button class="save" data-a="s" style="background:'+(i?"#1b7a3d":"#b3261e")+'">حفظ</button></div>';
+ h+='<div class="card"><b>آخر ما سُجِّل</b>'+(rec.length?rec.map(function(x){var o=x.t==="out";return '<div class="it"><span>'+esc(x.d)+' · '+esc(x.n||x.c)+'</span><span><b style="color:'+(o?"#b3261e":"#1b7a3d")+'">'+(o?"−":"+")+money(x.a)+'</b> <button class="del" data-a="d" data-v="'+x.id+'">حذف</button></span></div>'}).join(""):'<div class="muted">لا شيء بعد.</div>')+'</div>';
+ h+='<div class="card"><div class="row"><button class="sm" data-a="sh">📤 إرسال كشف الشهر</button><button class="sm" data-a="op">الرصيد القديم</button></div><div class="muted" style="margin-top:8px">البيانات محفوظة في هذا الهاتف. أرسل الكشف إلى الأمين العام بانتظام.</div></div>';
+ document.getElementById("app").innerHTML=h;
+}
+function stmt(){
+ var m=today().slice(0,7),f={ج:0,o:0,e:0,g:0,x:0},its=S.items.filter(function(x){return x.d.slice(0,7)===m}),prev=+S.open||0;
+ S.items.forEach(function(x){if(x.d.slice(0,7)<m)prev+=(x.t==="out"?-1:1)*x.a});
+ var inn=0,out=0,L=[];its.sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(x){if(x.t==="out"){out+=x.a}else inn+=x.a;L.push(x.d+" | "+x.c+(x.n?" ("+x.n+")":"")+" | "+(x.t==="out"?"-":"+")+money(x.a))});
+ return "كشف صندوق المسجد — "+m+"\nالرصيد السابق: "+money(prev)+"\nمجموع الدخل: "+money(inn)+"\nمجموع المصاريف: "+money(out)+"\nالرصيد الحالي: "+money(prev+inn-out)+"\n\n"+L.join("\n");
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a==="t"){T=v;C=0;msg="";draw()}
+ else if(a==="c"){var x=document.getElementById("amt").value,n=document.getElementById("nt").value;C=+v;draw();document.getElementById("amt").value=x;document.getElementById("nt").value=n}
+ else if(a==="s"){var m=num(document.getElementById("amt").value);if(!m){alert("اكتب المبلغ أولًا");return}
+  var c=cats()[C];S.items.push({id:Date.now().toString(36),t:T,a:m,c:c,n:document.getElementById("nt").value.trim(),d:today(),o:Date.now()});save();msg="✔ تم حفظ "+money(m)+" فرنك";draw();setTimeout(function(){msg="";if(!document.activeElement||document.activeElement.tagName!=="INPUT")draw()},2500)}
+ else if(a==="d"){if(b.dataset.ok){S.items=S.items.filter(function(x){return x.id!==v});save();draw()}else{b.dataset.ok="1";b.textContent="تأكيد؟"}}
+ else if(a==="op"){var r=prompt("الرصيد القديم (فرنك):",S.open||0);if(r!==null){S.open=num(r)||0;save();draw()}}
+ else if(a==="sh"){var t=stmt();if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t);alert("تم نسخ الكشف")}catch(x){prompt("انسخ الكشف:",t)}}}
+});
+draw();
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").then(function(r){setInterval(function(){r.update()},1800000)});var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)location.reload()})}
+</script></body></html>
