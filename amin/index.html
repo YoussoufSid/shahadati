@@ -23,23 +23,22 @@ function money(n){return (Number(n)||0).toLocaleString("en-US").replace(/,/g,"."
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function cats(){return T==="in"?["تبرعات الجمعة","تبرعات أخرى","الكهرباء والعدادات"]:["مصاريف عامة","الكهرباء والعدادات"]}
-function bal(){var b=+S.open||0;S.items.forEach(function(x){b+=(x.t==="out"?-1:1)*x.a});return b}
+function bal(){var b=0;S.items.forEach(function(x){b+=(x.t==="out"?-1:1)*x.a});return b}
 function num(v){return parseInt(String(v||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,""),10)}
 function draw(){
  var i=T==="in",cs=cats(),rec=S.items.slice().sort(function(a,b){return b.o-a.o}).slice(0,8);
- var h='<div class="card bal"><span class="muted">الرصيد الحالي (فرنك)</span><b>'+money(bal())+'</b></div>';
+ var h='<div class="card bal"><span class="muted">صافي ما سُجِّل (دخل − مصاريف، بالفرنك)</span><b>'+money(bal())+'</b></div>';
  h+='<div class="row" style="margin-bottom:12px"><button class="big" data-a="t" data-v="in" style="border-color:#1b7a3d;background:'+(i?"#1b7a3d":"#fff")+';color:'+(i?"#fff":"#1b7a3d")+'">＋ تبرعات</button><button class="big" data-a="t" data-v="out" style="border-color:#b3261e;background:'+(!i?"#b3261e":"#fff")+';color:'+(!i?"#fff":"#b3261e")+'">－ مصروف</button></div>';
  h+='<div class="card"><label>المبلغ (فرنك)<input id="amt" inputmode="numeric" dir="ltr" placeholder="0" autocomplete="off"></label><div style="margin:10px 0 4px">النوع</div><div class="row" style="flex-wrap:wrap">'+cs.map(function(c,k){return '<button class="chip'+(k===C?" on":"")+'" data-a="c" data-v="'+k+'">'+c+'</button>'}).join("")+'</div>';
  h+='<label style="display:block;margin-top:10px">ملاحظة (اختياري)<input id="nt" autocomplete="off"></label><div style="color:#1b7a3d;min-height:26px;text-align:center;margin-top:6px">'+esc(msg)+'</div><button class="save" data-a="s" style="background:'+(i?"#1b7a3d":"#b3261e")+'">حفظ</button></div>';
  h+='<div class="card"><b>آخر ما سُجِّل</b>'+(rec.length?rec.map(function(x){var o=x.t==="out";return '<div class="it"><span>'+esc(x.d)+' · '+esc(x.n||x.c)+'</span><span><b style="color:'+(o?"#b3261e":"#1b7a3d")+'">'+(o?"−":"+")+money(x.a)+'</b> <button class="del" data-a="d" data-v="'+x.id+'">حذف</button></span></div>'}).join(""):'<div class="muted">لا شيء بعد.</div>')+'</div>';
- h+='<div class="card"><div class="row"><button class="sm" data-a="sh">📤 إرسال كشف الشهر</button><button class="sm" data-a="op">الرصيد القديم</button></div><div class="muted" style="margin-top:8px">البيانات محفوظة في هذا الهاتف. أرسل الكشف إلى الأمين العام بانتظام.</div></div>';
+ h+='<div class="card"><div class="row"><button class="sm" data-a="sh">📤 إرسال كشف الشهر</button></div><div class="muted" style="margin-top:8px">البيانات محفوظة في هذا الهاتف. أرسل الكشف إلى الأمين العام بانتظام؛ الرصيد السابق يسجّله هو.</div></div>';
  document.getElementById("app").innerHTML=h;
 }
 function stmt(){
- var m=today().slice(0,7),f={ج:0,o:0,e:0,g:0,x:0},its=S.items.filter(function(x){return x.d.slice(0,7)===m}),prev=+S.open||0;
- S.items.forEach(function(x){if(x.d.slice(0,7)<m)prev+=(x.t==="out"?-1:1)*x.a});
+ var m=today().slice(0,7),f={ج:0,o:0,e:0,g:0,x:0},its=S.items.filter(function(x){return x.d.slice(0,7)===m}),prev=0;
  var inn=0,out=0,L=[];its.sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(x){if(x.t==="out"){out+=x.a}else inn+=x.a;L.push(x.d+" | "+x.c+(x.n?" ("+x.n+")":"")+" | "+(x.t==="out"?"-":"+")+money(x.a))});
- return "كشف صندوق المسجد — "+m+"\nالرصيد السابق: "+money(prev)+"\nمجموع الدخل: "+money(inn)+"\nمجموع المصاريف: "+money(out)+"\nالرصيد الحالي: "+money(prev+inn-out)+"\n\n"+L.join("\n");
+ return "كشف صندوق المسجد — "+m+""\nمجموع الدخل: "+money(inn)+"\nمجموع المصاريف: "+money(out)+"\nالصافي: "+money(inn-out)+"\n\n"+L.join("\n");
 }
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
