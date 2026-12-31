@@ -38,7 +38,7 @@ function draw(){
 function stmt(){
  var m=today().slice(0,7),f={ج:0,o:0,e:0,g:0,x:0},its=S.items.filter(function(x){return x.d.slice(0,7)===m}),prev=0;
  var inn=0,out=0,L=[];its.sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(x){if(x.t==="out"){out+=x.a}else inn+=x.a;L.push(x.d+" | "+x.c+(x.n?" ("+x.n+")":"")+" | "+(x.t==="out"?"-":"+")+money(x.a))});
- return "كشف صندوق المسجد — "+m+""\nمجموع الدخل: "+money(inn)+"\nمجموع المصاريف: "+money(out)+"\nالصافي: "+money(inn-out)+"\n\n"+L.join("\n");
+ return "كشف صندوق المسجد — "+m+"\nمجموع الدخل: "+money(inn)+"\nمجموع المصاريف: "+money(out)+"\nالصافي: "+money(inn-out)+"\n\n"+L.join("\n");
 }
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
