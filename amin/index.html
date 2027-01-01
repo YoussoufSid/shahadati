@@ -17,12 +17,18 @@ main{max-width:520px;margin:0 auto;padding:12px}.card{background:#fff;border-rad
 <script>
 var K="amin-sandouq-v1",S;try{S=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
 if(!S)S={open:0,items:[]};
-var T="in",C=0,msg="",LAST="",WA="22370111015";
+var T="in",C=0,msg="",LAST="",PID="sandouq-masjid",KEY="AIzaSyBDFn_8d-PZ43kaCERjUGWPbGADC_RNNU0",BASE="https://firestore.googleapis.com/v1/projects/sandouq-masjid/databases/(default)/documents/lamine_entries",BUSY=0;if(!S.dels)S.dels=[];
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function money(n){return (Number(n)||0).toLocaleString("en-US").replace(/,/g,".")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function cats(){return T==="in"?["تبرعات الجمعة","تبرعات أخرى","الكهرباء والعدادات"]:["مصاريف عامة","الكهرباء والعدادات"]}
+function fsDoc(x){return {fields:{t:{stringValue:x.t},a:{integerValue:String(x.a)},c:{stringValue:x.c},n:{stringValue:x.n||""},d:{stringValue:x.d},o:{integerValue:String(x.o)},deleted:{booleanValue:false}}}}
+function fsReq(url,body){return fetch(url,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error("http"+r.status)})}
+function syncAll(){if(BUSY)return;var ps=[];
+ S.items.forEach(function(x){if(!x.s)ps.push(fsReq(BASE+"/"+x.id+"?key="+KEY,fsDoc(x)).then(function(){x.s=1}).catch(function(){}))});
+ S.dels.slice().forEach(function(id){ps.push(fsReq(BASE+"/"+id+"?key="+KEY+"&updateMask.fieldPaths=deleted",{fields:{deleted:{booleanValue:true}}}).then(function(){S.dels=S.dels.filter(function(i){return i!==id})}).catch(function(){}))});
+ if(!ps.length)return;BUSY=1;Promise.all(ps).then(function(){BUSY=0;save();var a=document.activeElement;if(!a||a.tagName!=="INPUT")draw()})}
 function waMsg(x){var o=x.t==="out",n=(x.n||"").replace(/[|\n]/g," / ");return "🕌 صندوق المسجد — لامين\n"+(o?"مصروف: ":"تبرعات: ")+money(x.a)+" فرنك — "+x.c+(n?"\nملاحظة: "+n:"")+"\nالتاريخ: "+x.d+"\n#م|"+x.id+"|"+x.t+"|"+x.a+"|"+x.c+"|"+x.d+"|"+n}
 function waOpen(id){var x=S.items.filter(function(i){return i.id===id})[0];if(!x)return;window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(waMsg(x)),"_blank")}
 function bal(){var b=0;S.items.forEach(function(x){b+=(x.t==="out"?-1:1)*x.a});return b}
@@ -32,9 +38,9 @@ function draw(){
  var h='<div class="card bal"><span class="muted">صافي ما سُجِّل (دخل − مصاريف، بالفرنك)</span><b>'+money(bal())+'</b></div>';
  h+='<div class="row" style="margin-bottom:12px"><button class="big" data-a="t" data-v="in" style="border-color:#1b7a3d;background:'+(i?"#1b7a3d":"#fff")+';color:'+(i?"#fff":"#1b7a3d")+'">＋ تبرعات</button><button class="big" data-a="t" data-v="out" style="border-color:#b3261e;background:'+(!i?"#b3261e":"#fff")+';color:'+(!i?"#fff":"#b3261e")+'">－ مصروف</button></div>';
  h+='<div class="card"><label>المبلغ (فرنك)<input id="amt" inputmode="numeric" dir="ltr" placeholder="0" autocomplete="off"></label><div style="margin:10px 0 4px">النوع</div><div class="row" style="flex-wrap:wrap">'+cs.map(function(c,k){return '<button class="chip'+(k===C?" on":"")+'" data-a="c" data-v="'+k+'">'+c+'</button>'}).join("")+'</div>';
- h+='<label style="display:block;margin-top:10px">ملاحظة (اختياري)<input id="nt" autocomplete="off"></label><div style="color:#1b7a3d;min-height:26px;text-align:center;margin-top:6px">'+esc(msg)+'</div>'+(LAST?'<button class="save" data-a="w" data-v="'+LAST+'" style="background:#25a244;margin:0 0 8px">📤 أرسل إلى الأستاذ يوسف (واتساب)</button>':'')+'<button class="save" data-a="s" style="background:'+(i?"#1b7a3d":"#b3261e")+'">حفظ</button></div>';
- h+='<div class="card"><b>آخر ما سُجِّل</b>'+(rec.length?rec.map(function(x){var o=x.t==="out";return '<div class="it"><span>'+esc(x.d)+' · '+esc(x.n||x.c)+'</span><span><b style="color:'+(o?"#b3261e":"#1b7a3d")+'">'+(o?"−":"+")+money(x.a)+'</b> <button class="del" style="background:#e3f4e8;color:#1b7a3d" data-a="w" data-v="'+x.id+'">📤</button> <button class="del" data-a="d" data-v="'+x.id+'">حذف</button></span></div>'}).join(""):'<div class="muted">لا شيء بعد.</div>')+'</div>';
- h+='<div class="card"><div class="row"><button class="sm" data-a="sh">📤 إرسال كشف الشهر</button></div><div class="muted" style="margin-top:8px">بعد كل حفظ اضغط «أرسل إلى الأستاذ يوسف». البيانات محفوظة في هذا الهاتف. أرسل الكشف إلى الأمين العام بانتظام؛ الرصيد السابق يسجّله هو.</div></div>';
+ h+='<label style="display:block;margin-top:10px">ملاحظة (اختياري)<input id="nt" autocomplete="off"></label><div style="color:#1b7a3d;min-height:26px;text-align:center;margin-top:6px">'+esc(msg)+'</div>'+'<button class="save" data-a="s" style="background:'+(i?"#1b7a3d":"#b3261e")+'">حفظ</button></div>';
+ h+='<div class="card"><b>آخر ما سُجِّل</b>'+(rec.length?rec.map(function(x){var o=x.t==="out";return '<div class="it"><span>'+esc(x.d)+' · '+esc(x.n||x.c)+'</span><span><b style="color:'+(o?"#b3261e":"#1b7a3d")+'">'+(o?"−":"+")+money(x.a)+'</b> <span class="muted" style="font-size:14px">'+(x.s?"✔ وصل":"⏳ لم يصل")+'</span> <button class="del" data-a="d" data-v="'+x.id+'">حذف</button></span></div>'}).join(""):'<div class="muted">لا شيء بعد.</div>')+'</div>';
+ h+='<div class="card"><div class="row"><button class="sm" data-a="sh">📤 إرسال كشف الشهر</button></div><div class="muted" style="margin-top:8px">كل حركة تصل تلقائيًا إلى الأستاذ يوسف حين يكون الهاتف متصلًا بالإنترنت، وإلا تبقى «لم يصل» وتُرسَل وحدها لاحقًا. البيانات محفوظة في هذا الهاتف. أرسل الكشف إلى الأمين العام بانتظام؛ الرصيد السابق يسجّله هو.</div></div>';
  document.getElementById("app").innerHTML=h;
 }
 function stmt(){
@@ -47,12 +53,12 @@ document.addEventListener("click",function(e){
  if(a==="t"){T=v;C=0;msg="";LAST="";draw()}
  else if(a==="c"){var x=document.getElementById("amt").value,n=document.getElementById("nt").value;C=+v;draw();document.getElementById("amt").value=x;document.getElementById("nt").value=n}
  else if(a==="s"){var m=num(document.getElementById("amt").value);if(!m){alert("اكتب المبلغ أولًا");return}
-  var c=cats()[C];var nid=Date.now().toString(36);S.items.push({id:nid,t:T,a:m,c:c,n:document.getElementById("nt").value.trim(),d:today(),o:Date.now()});save();LAST=nid;msg="✔ تم الحفظ. أرسله الآن إلى الأستاذ يوسف";draw()}
+  var c=cats()[C];var nid=Date.now().toString(36);S.items.push({id:nid,t:T,a:m,c:c,n:document.getElementById("nt").value.trim(),d:today(),o:Date.now()});save();LAST=nid;msg="✔ تم الحفظ";draw();syncAll()}
  else if(a==="w"){waOpen(v);if(v===LAST){LAST="";msg="";draw()}}
- else if(a==="d"){if(b.dataset.ok){S.items=S.items.filter(function(x){return x.id!==v});save();draw()}else{b.dataset.ok="1";b.textContent="تأكيد؟"}}
+ else if(a==="d"){if(b.dataset.ok){var di=S.items.filter(function(x){return x.id===v})[0];if(di&&di.s)S.dels.push(v);S.items=S.items.filter(function(x){return x.id!==v});save();draw();syncAll()}else{b.dataset.ok="1";b.textContent="تأكيد؟"}}
  else if(a==="op"){var r=prompt("الرصيد القديم (فرنك):",S.open||0);if(r!==null){S.open=num(r)||0;save();draw()}}
  else if(a==="sh"){var t=stmt();if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t);alert("تم نسخ الكشف")}catch(x){prompt("انسخ الكشف:",t)}}}
 });
-draw();
+draw();syncAll();setInterval(syncAll,20000);window.addEventListener("online",syncAll);
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").then(function(r){setInterval(function(){r.update()},1800000)});var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)location.reload()})}
 </script></body></html>
