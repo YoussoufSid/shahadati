@@ -18,6 +18,12 @@ table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:17px}td,t
 .mod{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}.mod .card{width:100%;max-width:520px;margin-top:10px}
 .cf{text-align:center}.cf .ti{font-size:64px;line-height:1.1}.cf .am{font-size:46px;font-weight:700;direction:ltr;margin:6px 0}
 label{display:block;margin-top:8px}.sig{display:flex;gap:10px;margin-top:26px}.sig div{flex:1;border-top:2px solid #333;padding-top:6px;text-align:center;min-height:70px;font-size:15px}
+.rp{font-size:16px}.rp .hd{text-align:center;border-bottom:3px double #0b3d2a;padding-bottom:10px;margin-bottom:14px}.rp .hd .mn{font-size:24px;font-weight:700;color:#0b3d2a}.rp .hd .tt{font-size:20px;font-weight:700;margin-top:4px}.rp .hd .mt{color:#555;font-size:14px;margin-top:3px}
+.rp .sec{background:#0b3d2a;color:#fff;font-weight:700;padding:7px 10px;margin:14px 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp table{margin:0 0 6px;border:1px solid #999}.rp td,.rp th{border:1px solid #bbb;padding:7px 9px}.rp th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:right}.rp th:last-child{text-align:left}
+.rp .tot td{background:#f2f2f2;font-weight:700;border-top:2px solid #333;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp .fin td{background:#0b3d2a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .sub{font-weight:700;margin:12px 0 4px;color:#0b3d2a}.rp .dh{font-size:18px;font-weight:700;border-bottom:2px solid #0b3d2a;margin:22px 0 4px;padding-bottom:3px}
+.rp .sig div{border-top:1px solid #333;min-height:80px}
 @media print{.sm,.del{display:none!important}.pb{page-break-inside:avoid}body{background:#fff;font-size:16pt}header,nav,.noprt,.mod{display:none!important}main{max-width:none;padding:0}.card{box-shadow:none;padding:0}table{font-size:15pt}}
 </style></head><body>
 <header>🕌 صندوق المسجد</header><nav id="nav"></nav><main id="app"></main><div id="modal"></div>
@@ -94,26 +100,26 @@ function calc(m){var o=D.open||{a:0,b:0},r={};["m","e"].forEach(function(f){r[f]
  list(0).forEach(function(x){var f=x.f==="e"?"e":"m",s=r[f],mo=(x.d||"").slice(0,7),sg=x.t==="out"?-1:1;if(!m||mo<m){s.prev+=sg*x.a}else if(mo===m){var mp=x.t==="out"?s.exp:s.inc;mp[x.c]=(mp[x.c]||0)+x.a;if(x.t==="out")s.expT+=x.a;else s.incT+=x.a}});
  ["m","e"].forEach(function(f){var s=r[f];s.rem=s.incT-s.expT;s.bal=s.prev+s.rem});r.tot=r.m.bal+r.e.bal;return r}
 function rw(a,b,cl){return '<tr'+(cl?' class="'+cl+'"':'')+'><td>'+esc(a)+'</td><td class="'+(b<0?"neg":"")+'">'+(b<0?"-":"")+money(Math.abs(b))+'</td></tr>'}
-function block(s,title,incL,expL,remL,balL){var h='<b>'+title+'</b><table>'+rw("الرصيد السابق",s.prev);
+function block(s,title,incL,expL,remL,balL){var h='<div class="sec">'+title.replace(/^\S+\s/,"")+'</div><table>'+rw("الرصيد السابق",s.prev);
  Object.keys(s.inc).forEach(function(k){h+=rw(cn(k),s.inc[k])});h+=rw(incL,s.incT,"tot");
  Object.keys(s.exp).forEach(function(k){h+=rw(cn(k)+" (تُخصم)",-s.exp[k])});if(!Object.keys(s.exp).length)h+=rw(expL,0);
- h+=rw(remL,s.rem,"tot")+rw(balL,s.bal,"tot")+'</table>';return h}
+ h+=rw(remL,s.rem,"tot")+rw(balL,s.bal,"fin")+'</table>';return h}
 function months(){var s={};s[today().slice(0,7)]=1;list(0).forEach(function(x){if(x.d)s[x.d.slice(0,7)]=1});return Object.keys(s).sort().reverse()}
 function vHome(){var c=calc("");return '<div class="card bal"><span class="muted">الرصيد الكلي (فرنك)</span><b>'+money(c.tot)+'</b><div class="row" style="margin-top:6px"><div><span class="muted">🕌 صندوق المسجد</span><br><b style="font-size:22px;display:inline">'+money(c.m.bal)+'</b></div><div><span class="muted">⚡ صندوق الكهرباء</span><br><b style="font-size:22px;display:inline">'+money(c.e.bal)+'</b></div></div><div class="muted" style="margin-top:6px">'+esc(ST)+'</div></div>'+vEntry()+vRecent(5,false)}
 function vList(){var ms=months(),h='<div class="card"><select id="fm" data-a="fm"><option value="">كل الأشهر</option>'+ms.map(function(m){return '<option value="'+m+'"'+(FM===m?" selected":"")+'>'+m+'</option>'}).join("")+'</select></div>'+vRecent(300,true);h='<div class="card noprt"><button class="save" style="background:#0b3d2a;font-size:20px;margin:0" data-a="pr">🖨 طباعة الحركات المعروضة</button></div>'+h;
  var dl=list(1);h+='<div class="card"><button class="sm" style="width:100%" data-a="sd">🗑 المحذوفات ('+dl.length+')</button>'+(SHOWDEL?(dl.length?dl.map(function(x){return row(x,"del")}).join(""):'<div class="muted" style="margin-top:8px">لا توجد محذوفات.</div>'):'')+'</div>';return h}
-function detail(m){var L=list(0).filter(function(x){return (x.d||"").slice(0,7)===m}).sort(function(a,b){return (a.d||"").localeCompare(b.d||"")||(a.o||0)-(b.o||0)}),h='<div style="margin-top:18px"><b style="font-size:20px">📋 تفاصيل الحركات — شهر '+m+'</b>';
- [["m","🕌 صندوق المسجد"],["e","⚡ صندوق الكهرباء"]].forEach(function(F){if(PF!=="all"&&PF!==F[0])return;[["in","الدخل"],["out","المصاريف"]].forEach(function(K){if(PT!=="all"&&PT!==K[0])return;var R=L.filter(function(x){return (x.f==="e"?"e":"m")===F[0]&&x.t===K[0]}),tot=0;
-  h+='<div class="pb"><b style="display:block;margin-top:12px">'+F[1]+' — '+K[1]+'</b><table><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr>';
-  if(!R.length)h+='<tr><td colspan="3" class="muted">لا توجد حركات</td></tr>';
-  R.forEach(function(x){tot+=x.a;h+='<tr><td>'+esc(x.d)+'</td><td>'+esc(cn(x.c))+(x.n?' — '+esc(x.n):'')+'</td><td>'+money(x.a)+'</td></tr>'});
-  h+='<tr class="tot"><td colspan="2">المجموع</td><td>'+money(tot)+'</td></tr></table></div>'})});return h+'</div>'}
+function detail(m){var L=list(0).filter(function(x){return (x.d||"").slice(0,7)===m}).sort(function(a,b){return (a.d||"").localeCompare(b.d||"")||(a.o||0)-(b.o||0)}),h='<div class="dh">تفاصيل الحركات — شهر '+m+'</div>';
+ [["m","صندوق المسجد"],["e","صندوق الكهرباء"]].forEach(function(F){if(PF!=="all"&&PF!==F[0])return;[["in","الدخل"],["out","المصاريف"]].forEach(function(K){if(PT!=="all"&&PT!==K[0])return;var R=L.filter(function(x){return (x.f==="e"?"e":"m")===F[0]&&x.t===K[0]}),tot=0;
+  h+='<div class="pb"><div class="sub">'+F[1]+' — '+K[1]+'</div><table><tr><th style="width:34px">#</th><th style="width:96px">التاريخ</th><th>البيان</th><th>المبلغ (فرنك)</th></tr>';
+  if(!R.length)h+='<tr><td colspan="4" class="muted">لا توجد حركات</td></tr>';
+  R.forEach(function(x,n){tot+=x.a;h+='<tr><td>'+(n+1)+'</td><td>'+esc(x.d)+'</td><td>'+esc(cn(x.c))+(x.n?' — '+esc(x.n):'')+'</td><td>'+money(x.a)+'</td></tr>'});
+  h+='<tr class="tot"><td colspan="3">المجموع</td><td>'+money(tot)+'</td></tr></table></div>'})});return h}
 function vStmt(){var ms=months(),m=FM||ms[0],c=calc(m),mn=(D.open&&D.open.mn)||"المسجد";
  var h='<div class="card noprt"><select id="fm" data-a="fm">'+ms.map(function(x){return '<option value="'+x+'"'+(m===x?" selected":"")+'>'+x+'</option>'}).join("")+'</select><label>الصندوق<select id="pf"><option value="all"'+(PF==="all"?" selected":"")+'>الصندوقان معًا</option><option value="m"'+(PF==="m"?" selected":"")+'>صندوق المسجد فقط</option><option value="e"'+(PF==="e"?" selected":"")+'>صندوق الكهرباء فقط</option></select></label><label>المحتوى<select id="pt"><option value="all"'+(PT==="all"?" selected":"")+'>الدخل والمصاريف معًا</option><option value="in"'+(PT==="in"?" selected":"")+'>الدخل فقط</option><option value="out"'+(PT==="out"?" selected":"")+'>المصاريف فقط</option></select></label><button class="save" style="background:#0b3d2a;font-size:20px" data-a="pr">🖨 طباعة / حفظ PDF</button></div>';
- h+='<div class="card"><div style="text-align:center;margin-bottom:10px"><b style="font-size:22px">'+(PT==="in"?"كشف دخل ":PT==="out"?"كشف مصاريف ":"كشف دخل ومصاريف ")+esc(mn)+(PF==="m"?" — صندوق المسجد":PF==="e"?" — صندوق الكهرباء":"")+'</b><br>شهر '+m+'<br><span class="muted">أُعدّ في '+today()+'</span></div>'
+ h+='<div class="card rp"><div class="hd"><div class="mn">'+esc(mn)+'</div><div class="tt">'+(PT==="in"?"كشف دخل":PT==="out"?"كشف مصاريف":"كشف دخل ومصاريف")+(PF==="m"?" — صندوق المسجد":PF==="e"?" — صندوق الكهرباء":"")+'</div><div class="mt">شهر '+m+' · أُعدّ في '+today()+'</div></div>'
  +(PF!=="e"&&PT==="all"?block(c.m,"🕌 صندوق المسجد","مجموع التبرعات","لا مصاريف","الباقي من التبرعات","رصيد صندوق المسجد"):"")
  +(PF!=="m"&&PT==="all"?block(c.e,"⚡ صندوق الكهرباء والعدادات","مجموع دخل الكهرباء","لا مصاريف","الباقي من الكهرباء","رصيد صندوق الكهرباء"):"")
- +(PF==="all"&&PT==="all"?'<table>'+rw("المجموع العام في الصندوقين",c.tot,"tot")+'</table>':"")+detail(m)+'<div class="sig"><div>أمين الصندوق</div><div>الإمام</div><div>السكرتير</div></div></div>';return h}
+ +(PF==="all"&&PT==="all"?'<table>'+rw("المجموع العام في الصندوقين",c.tot,"fin")+'</table>':"")+detail(m)+'<div class="sig" style="margin-top:34px"><div>أمين الصندوق</div><div>الإمام</div><div>السكرتير</div></div></div>';return h}
 function catList(t){return CATS()[t].map(function(c,k){return '<div class="it"><span><span class="ic">'+c.i+'</span> '+esc(c.n)+' <span class="muted">· '+(c.f==="e"?"الكهرباء":"المسجد")+'</span></span><button class="del" data-a="cd" data-v="'+t+':'+k+'">✕</button></div>'}).join("")}
 function vSet(){var o=D.open||{a:0,b:0,mn:""};
  return '<div class="card"><b>الرصيد السابق واسم المسجد</b><div class="muted">الأرصدة تُسجَّل مرة واحدة عند البدء.</div><label>اسم المسجد (يظهر في الكشف)<input id="mn" value="'+esc(o.mn||"")+'"></label><label>رصيد صندوق المسجد (فرنك)<input id="oa" inputmode="numeric" dir="ltr" value="'+(o.a||0)+'"></label><label>رصيد صندوق الكهرباء (فرنك)<input id="ob" inputmode="numeric" dir="ltr" value="'+(o.b||0)+'"></label><div class="ok">'+esc(MSG)+'</div><button class="save" style="background:#0b3d2a;font-size:20px" data-a="so">حفظ</button></div>'
