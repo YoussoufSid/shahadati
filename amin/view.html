@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حركات أمين الصندوق</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f6f1e4;font-size:18px}header{background:#0b3d2a;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:20px}main{max-width:560px;margin:0 auto;padding:12px}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}.row{display:flex;gap:10px}.row>div{flex:1;text-align:center}.row b{display:block;font-size:24px}.it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}.muted{color:#777;font-size:15px}button{font:inherit;width:100%;padding:16px;border-radius:14px;border:0;background:#8d6e3b;color:#fff;font-size:20px}</style></head><body>
+<header>🕌 حركات أمين الصندوق (مباشر)</header><main id="app"><div class="card muted">جارٍ التحميل…</div></main>
+<script>
+var BASE="https://firestore.googleapis.com/v1/projects/sandouq-masjid/databases/(default)/documents/lamine_entries",KEY="AIzaSyBDFn_8d-PZ43kaCERjUGWPbGADC_RNNU0",L=[],ST="",MSG="";
+function money(n){return (Number(n)||0).toLocaleString("en-US").replace(/,/g,".")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function g(f,k,t){return f[k]&&f[k][t]}
+function load(){var docs=[];function page(tk){return fetch(BASE+"?key="+KEY+"&pageSize=300"+(tk?"&pageToken="+encodeURIComponent(tk):"")).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){docs=docs.concat(j.documents||[]);if(j.nextPageToken)return page(j.nextPageToken)})}
+ page("").then(function(){L=docs.map(function(d){var f=d.fields||{};return {id:d.name.split("/").pop(),t:g(f,"t","stringValue")||"in",a:+g(f,"a","integerValue")||0,c:g(f,"c","stringValue")||"",n:g(f,"n","stringValue")||"",d:g(f,"d","stringValue")||"",o:+g(f,"o","integerValue")||0,x:!!g(f,"deleted","booleanValue")}}).filter(function(x){return !x.x}).sort(function(a,b){return b.o-a.o});var d=new Date();ST="آخر تحديث "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");draw()}).catch(function(){ST="تعذر الاتصال — تأكد من الإنترنت";draw()})}
+function draw(){var i=0,o=0;L.forEach(function(x){if(x.t==="out")o+=x.a;else i+=x.a});
+ document.getElementById("app").innerHTML='<div class="card"><div class="row"><div><span class="muted">دخل</span><b style="color:#1b7a3d">'+money(i)+'</b></div><div><span class="muted">مصاريف</span><b style="color:#b3261e">'+money(o)+'</b></div><div><span class="muted">الصافي</span><b>'+money(i-o)+'</b></div></div><div class="muted" style="text-align:center;margin-top:6px">'+esc(ST)+'</div></div>'
+ +'<div class="card"><button id="cp">📋 نسخ الحركات للصقها في التطبيق</button><div class="muted" style="margin-top:8px;text-align:center">'+esc(MSG)+'</div></div>'
+ +'<div class="card"><b>كل الحركات ('+L.length+')</b>'+(L.length?L.map(function(x){var q=x.t==="out";return '<div class="it"><span>'+esc(x.d)+' · '+esc(x.n||x.c)+'</span><b style="color:'+(q?"#b3261e":"#1b7a3d")+'">'+(q?"−":"+")+money(x.a)+'</b></div>'}).join(""):'<div class="muted">لا حركات بعد.</div>')+'</div>';
+ document.getElementById("cp").onclick=cp}
+function cp(){var t=L.map(function(x){return "#م|"+x.id+"|"+x.t+"|"+x.a+"|"+x.c+"|"+x.d+"|"+(x.n||"").replace(/[|\n]/g," / ")}).join("\n");
+ (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){MSG="✔ تم النسخ ("+L.length+" حركة). افتح التطبيق ثم «لصق» ثم «📋 من الحافظة»";draw()}).catch(function(){prompt("انسخ النص:",t)})}
+load();setInterval(load,15000);
+</script></body></html>
